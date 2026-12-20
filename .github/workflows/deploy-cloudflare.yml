@@ -1,0 +1,102 @@
+name: Deploy to Cloudflare Pages
+
+# Cloudflare Pages deploy for the OIML SMART static estate. The existing
+# GitHub Pages deploy stays active until the DNS cutover is verified.
+# When CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not configured,
+# the publish step is skipped with a notice.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Vocab repo is checked out at $github_workspace/vocab (sibling-style
+      # layout that the migrate script expects).
+      VOCAB_ROOT: ${{ github.workspace }}/vocab/datasets
+      # relaton-data-oiml is checked out at $github_workspace/relaton-data-oiml.
+      RELATON_ROOT: ${{ github.workspace }}/relaton-data-oiml
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout vocab repo
+        uses: actions/checkout@v7
+        with:
+          repository: oimlsmart/vocab
+          path: vocab
+          ref: main
+
+      - name: Checkout relaton-data-oiml
+        uses: actions/checkout@v7
+        with:
+          repository: relaton/relaton-data-oiml
+          path: relaton-data-oiml
+          ref: main
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.7.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Install web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate concepts from vocab
+        run: bundle exec ruby scripts/migrate_from_vocab.rb
+
+      - name: Apply cached consistency classifications
+        run: bundle exec ruby scripts/check_consistency.rb
+
+      - name: Export JSON data
+        run: bundle exec ruby scripts/export_for_vite.rb
+
+      - name: Build static site (Astro)
+        working-directory: web
+        run: pnpm run build
+
+      - name: The shell pin satisfies the published channel
+        working-directory: web
+        run: pnpm run check:shell-pin
+
+      - name: Nav completeness gate
+        working-directory: web
+        run: pnpm run check:nav
+
+      - name: Cloudflare credentials check
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED != 'true'
+        run: |
+          echo "::notice::Cloudflare Pages publish SKIPPED: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not configured."
+
+      - name: Publish to Cloudflare Pages
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/dist --project-name=concepts-management
