@@ -1,0 +1,11 @@
+{
+  "name": "g18-registry-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker slice of the G 18 term-usage registry (D2.1) — no dependencies, D1-backed.",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs",
+    "ingest": "node scripts/ingest.mjs"
+  }
+}
