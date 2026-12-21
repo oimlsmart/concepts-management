@@ -319,6 +319,7 @@ const priorityBadge = (rank: number) =>
 .g18-status-warn { background: var(--status-warn-bg); color: var(--status-warn-text); }
 .g18-status-future { background: var(--status-info-bg); color: var(--status-info-text); }
 .g18-edition-desc { font-size: 0.82rem; color: var(--color-ink-soft); margin: 0.3em 0 0; line-height: 1.4; }
+.g18-edition-desc a { text-decoration: underline; text-underline-offset: 2px; }
 
 .action-chip {
   display: inline-block;
