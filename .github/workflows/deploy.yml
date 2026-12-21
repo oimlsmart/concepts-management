@@ -59,6 +59,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
 
+      - name: Worker tests
+        working-directory: worker
+        run: npm test
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:

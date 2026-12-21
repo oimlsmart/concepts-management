@@ -1,0 +1,190 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OIML G 18 Term-Usage Registry API",
+    "version": "0.1.0",
+    "summary": "Read-only API over the G 18 term-usage registry",
+    "description": "D1-backed read API over the G 18 term-usage registry: terms and usage instances across OIML publications, filters and facets, SKOS JSON-LD content negotiation, and an MCP endpoint (search_g18_terms, get_g18_term).",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://g18.oimlsmart.org",
+      "description": "G 18 registry Worker custom domain (planned)"
+    },
+    {
+      "url": "https://www.oimlsmart.org/concepts-management",
+      "description": "Front-door route"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service health and D1 reachability",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema", "status", "db", "service", "version"],
+                  "properties": {
+                    "schema": { "type": "string", "const": "oiml-g18-health-api/1" },
+                    "status": { "type": "string", "enum": ["ok", "error"] },
+                    "db": { "type": "string", "enum": ["ok", "error"] },
+                    "service": { "type": "string", "const": "g18-registry-worker" },
+                    "version": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/terms": {
+      "get": {
+        "operationId": "listTerms",
+        "summary": "Search, filter and facet G 18 terms",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Diacritic-insensitive keyword search; whitespace-separated tokens are ANDed." },
+          { "name": "edition", "in": "query", "schema": { "type": "string" }, "description": "Usage instance edition (2010, 202X) or vocabulary edition slug (vim-2012, viml-2022)." },
+          { "name": "tc", "in": "query", "schema": { "type": "string" }, "description": "Technical committee (TC5) or full TC/SC value (TC5/SC1)." },
+          { "name": "sc", "in": "query", "schema": { "type": "string" }, "description": "Subcommittee (SC1)." },
+          { "name": "language", "in": "query", "schema": { "type": "string" }, "description": "en/eng, fr/fra or a BCP 47 tag." },
+          { "name": "consistency", "in": "query", "schema": { "type": "string", "enum": ["ok", "partial", "ko", "pending"] } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["current", "retired", "withdrawn", "unknown"] } },
+          { "name": "kind", "in": "query", "schema": { "type": "string", "enum": ["oiml_original", "defined_in_vim", "defined_in_viml"] } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "jsonld"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Terms envelope with corpus-wide facets",
+            "headers": {
+              "Vary": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema", "total", "count", "limit", "offset", "terms", "facets"],
+                  "properties": {
+                    "schema": { "type": "string", "const": "oiml-g18-terms-api/1" },
+                    "total": { "type": "integer" },
+                    "count": { "type": "integer" },
+                    "limit": { "type": "integer" },
+                    "offset": { "type": "integer" },
+                    "terms": { "type": "array", "items": { "type": "object" } },
+                    "facets": { "type": "object" }
+                  }
+                }
+              },
+              "application/ld+json": {
+                "schema": { "type": "object", "description": "schema.org ItemList of term IRIs" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/terms/{slug}": {
+      "get": {
+        "operationId": "getTerm",
+        "summary": "One term with its usage instances",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "jsonld"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Term envelope or SKOS JSON-LD concept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema", "term"],
+                  "properties": {
+                    "schema": { "type": "string", "const": "oiml-g18-term-api/1" },
+                    "term": { "type": "object" }
+                  }
+                }
+              },
+              "application/ld+json": {
+                "schema": { "type": "object", "description": "skos:Concept" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcp",
+        "summary": "MCP JSON-RPC 2.0 endpoint (tools: search_g18_terms, get_g18_term)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "JSON-RPC 2.0 request" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC response" },
+          "202": { "description": "Notification accepted" },
+          "400": { "description": "Parse error" }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "summary": "This OpenAPI 3.1 document",
+        "responses": { "200": { "description": "OpenAPI 3.1 document" } }
+      }
+    },
+    "/.well-known/mcp": {
+      "get": {
+        "operationId": "mcpServerCard",
+        "summary": "MCP server card",
+        "responses": { "200": { "description": "MCP server card" } }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": {
+        "description": "Error response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["schema", "error"],
+              "properties": {
+                "schema": { "type": "string", "const": "oiml-g18-error-api/1" },
+                "error": {
+                  "type": "object",
+                  "required": ["code", "message"],
+                  "properties": {
+                    "code": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
