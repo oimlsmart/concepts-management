@@ -19,6 +19,8 @@ import { buildTermJsonLd, buildTermListJsonLd } from "./jsonld.ts";
 import { handleMcpPost } from "./mcp.ts";
 import { parseSearchParams, RequestValidationError } from "./query.ts";
 import type { Env, TermRepository } from "./types.ts";
+import openapi from "../openapi.json" with { type: "json" };
+import mcpServerCard from "../mcp-server-card.json" with { type: "json" };
 
 export const SERVICE_NAME = "g18-registry-worker";
 export const SERVICE_VERSION = "0.1.0";
@@ -204,6 +206,24 @@ async function route(
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
   const origin = (env.SITE_ORIGIN ?? url.origin).replace(/\/+$/, "");
+
+  if (path === "/openapi.json") {
+    if (method !== "GET") {
+      throw new HttpError(405, "method_not_allowed", `Method ${method} not allowed for ${path}`, {
+        allow: "GET",
+      });
+    }
+    return json(openapi, 200, { "cache-control": "public, max-age=300" });
+  }
+
+  if (path === "/.well-known/mcp") {
+    if (method !== "GET") {
+      throw new HttpError(405, "method_not_allowed", `Method ${method} not allowed for ${path}`, {
+        allow: "GET",
+      });
+    }
+    return json(mcpServerCard, 200, { "cache-control": "public, max-age=300" });
+  }
 
   if (path === "/healthz") {
     if (method !== "GET") {

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use the OIML G 18 term-usage registry data, browser or Worker API, please cite it using the metadata below."
+type: software
+title: "OIML G 18 term-usage registry browser and Worker API"
+abstract: "The public browser and D1-backed Worker API over the G 18 term-usage registry."
+authors:
+  - name: "OIML SMART"
+version: 1.0.0
+repository-code: "https://github.com/oimlsmart/concepts-management"
+url: "https://www.oimlsmart.org/concepts-management/"
+license: MIT
+keywords:
+  - OIML
+  - G 18
+  - terminology
+  - legal metrology

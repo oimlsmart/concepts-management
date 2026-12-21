@@ -1,0 +1,18 @@
+# OIML G 18 Term-Usage Registry
+
+> OIML G 18 term-usage registry browser: terms observed across OIML publications, their usage instances, TC/SC attribution and consistency checks.
+
+## Machine-readable
+
+- [Static API](https://www.oimlsmart.org/concepts-management/api/terms.json): JSON snapshot of the G 18 terms
+- [Static dashboard](https://www.oimlsmart.org/concepts-management/api/dashboard.json): corpus dashboard summary
+- [OpenAPI 3.1](https://www.oimlsmart.org/concepts-management/openapi.json): G 18 Worker API description
+- [Worker API](https://g18.oimlsmart.org/v1/terms): live term list, filters and facets (planned custom domain)
+- [MCP server card](https://www.oimlsmart.org/concepts-management/.well-known/mcp): agent tools (search_g18_terms, get_g18_term)
+- [API catalogue](https://www.oimlsmart.org/docs/api-catalogue/): endpoints across the OIML SMART estate
+
+## Corpus
+
+- [Current G 18](https://www.oimlsmart.org/concepts-management/g18/current/): current edition view
+- [202X draft](https://www.oimlsmart.org/concepts-management/g18/202x/): draft 202X edition view
+- [Analysis](https://www.oimlsmart.org/concepts-management/analysis/gaps/): gaps and divergence views

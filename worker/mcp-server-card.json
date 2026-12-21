@@ -1,0 +1,18 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/registry/server-card-1.json",
+  "name": "g18-registry-worker",
+  "display_name": "OIML G 18 Term-Usage Registry API",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server over the OIML G 18 term-usage registry: search terms used across OIML publications with edition, TC/SC, language, consistency and status filters, and fetch one term with its usage instances.",
+  "endpoint": "/mcp",
+  "transports": ["streamable-http"],
+  "protocol_versions": ["2025-03-26"],
+  "tools": [
+    "search_g18_terms",
+    "get_g18_term"
+  ],
+  "auth": { "status": "not-required-for-read-tools" },
+  "documentation": "https://www.oimlsmart.org/concepts-management/",
+  "rights": "G 18 term-usage data is published by OIML; see the site notices for terms of use.",
+  "repository": "https://github.com/oimlsmart/concepts-management"
+}
