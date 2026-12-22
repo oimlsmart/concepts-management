@@ -20,6 +20,7 @@ routes = [
 [vars]
 # Origin used to build dereferenceable JSON-LD @id values.
 SITE_ORIGIN = "https://www.oimlsmart.org/concepts-management"
+PAGES_ORIGIN = "https://concepts-management.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
