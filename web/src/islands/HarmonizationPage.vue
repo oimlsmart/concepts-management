@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import harmonizationSlim from "@/data/harmonization-slim.json";
 import SLink from "@/components/SLink.vue";
 import { slugify } from "@/utils/term-utils";
+import { conceptSlugFor } from "@/utils/concept-slug";
 
 const designationCollisions = (harmonizationSlim as any).designation_collisions || {};
 
@@ -86,7 +87,7 @@ const summary = computed(() => ({
         <thead><tr><th>Designation</th><th class="num">Distinct IDs</th><th class="num">Pubs</th><th>G 18 IDs</th></tr></thead>
         <tbody>
           <tr v-for="c in filteredCollisions" :key="c.designation">
-            <td><SLink :to="`/concepts/${slugify(c.designation)}/`">{{ c.designation }}</SLink></td>
+            <td><SLink :to="`/concepts/${conceptSlugFor(c.designation) ?? slugify(c.designation)}/`">{{ c.designation }}</SLink></td>
             <td class="num"><strong>{{ c.ids.length }}</strong></td>
             <td class="num">{{ c.count }}</td>
             <td>
