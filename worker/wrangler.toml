@@ -7,11 +7,6 @@ workers_dev = true
 # Origin used to build dereferenceable JSON-LD @id values.
 SITE_ORIGIN = "https://www.oimlsmart.org/concepts-management"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "g18-registry"
-database_id = "45c73ea6-52a5-48f0-83f5-274c0ff8578a"
-
 routes = [
   { pattern = "g18.oimlsmart.org", custom_domain = true },
   { pattern = "oimlsmart.org/concepts-management/v1/*", zone_name = "oimlsmart.org" },
@@ -25,3 +20,9 @@ routes = [
   { pattern = "www.oimlsmart.org/concepts-management/openapi.json", zone_name = "oimlsmart.org" },
   { pattern = "www.oimlsmart.org/concepts-management/.well-known/mcp", zone_name = "oimlsmart.org" },
 ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "g18-registry"
+database_id = "45c73ea6-52a5-48f0-83f5-274c0ff8578a"
+
