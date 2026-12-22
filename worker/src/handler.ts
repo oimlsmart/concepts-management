@@ -28,6 +28,7 @@ export const SERVICE_VERSION = "0.1.0";
 export const HEALTH_SCHEMA = "oiml-g18-health-api/1";
 export const TERMS_SCHEMA = "oiml-g18-terms-api/1";
 export const TERM_SCHEMA = "oiml-g18-term-api/1";
+export const REVIEW_SCHEMA = "oiml-g18-editorial-api/1";
 export const ERROR_SCHEMA = "oiml-g18-error-api/1";
 
 export type ResponseFormat = "json" | "jsonld";
@@ -197,13 +198,21 @@ async function handleTermDetail(
   return json({ schema: TERM_SCHEMA, term }, 200, headers);
 }
 
+function stripConceptsPrefix(pathname: string): string {
+  if (pathname === "/concepts-management") return "/";
+  if (pathname.startsWith("/concepts-management/")) {
+    return pathname.slice("/concepts-management".length);
+  }
+  return pathname;
+}
+
 async function route(
   request: Request,
   env: Env,
   repository: TermRepository,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const path = stripConceptsPrefix(url.pathname).replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
   const origin = (env.SITE_ORIGIN ?? url.origin).replace(/\/+$/, "");
 
@@ -259,6 +268,45 @@ async function route(
       throw new HttpError(404, "not_found", `No G 18 term with slug "${slug}"`);
     }
     return handleTermDetail(request, url, origin, slug, repository);
+  }
+
+  if (path === "/v1/editorial/review") {
+    if (method !== "GET") {
+      throw new HttpError(405, "method_not_allowed", `Method ${method} not allowed for ${path}`, {
+        allow: "GET",
+      });
+    }
+    const params = url.searchParams;
+    const parseBound = (name: string, fallback: number, min: number, max: number): number => {
+      const raw = params.get(name);
+      if (raw === null || raw.trim() === "") return fallback;
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < min || value > max) {
+        throw new HttpError(400, "invalid_request", `Invalid "${name}" (expected integer ${min}-${max})`);
+      }
+      return value;
+    };
+    const priority = params.get("priority")?.trim() || undefined;
+    const type = params.get("type")?.trim() || undefined;
+    if (priority && !["high", "medium", "low", "info"].includes(priority)) {
+      throw new HttpError(400, "invalid_request", `Invalid "priority" value "${priority}"`);
+    }
+    const limit = parseBound("limit", 50, 1, 200);
+    const offset = parseBound("offset", 0, 0, 1000000);
+    const result = await repository.editorialReview({ priority, type, limit, offset });
+    return json(
+      {
+        schema: REVIEW_SCHEMA,
+        total: result.total,
+        limit: result.limit,
+        offset: result.offset,
+        filters: { priority: priority ?? null, type: type ?? null },
+        actions: result.items,
+        consistency: result.consistency,
+      },
+      200,
+      { "cache-control": "public, max-age=300" },
+    );
   }
 
   if (path === "/mcp") {
