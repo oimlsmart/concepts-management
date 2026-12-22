@@ -32,6 +32,8 @@ import type {
   TermRepository,
   TermSummary,
   UsageInstance,
+  EditorialReviewQuery,
+  EditorialReviewResult,
 } from "./types.ts";
 import type { Designation } from "./types.ts";
 
@@ -272,6 +274,53 @@ export function createD1Repository(db: SqlDatabase): TermRepository {
       })) as UsageInstance[];
 
       return term;
+    },
+
+    async editorialReview(query: EditorialReviewQuery): Promise<EditorialReviewResult> {
+      const conditions: string[] = [];
+      const params: SqlValue[] = [];
+      if (query.priority) {
+        conditions.push("json_extract(ae.value, '$.priority') = ?");
+        params.push(query.priority);
+      }
+      if (query.type) {
+        conditions.push("json_extract(ae.value, '$.type') = ?");
+        params.push(query.type);
+      }
+      const where = conditions.length ? `AND ${conditions.join(" AND ")}` : "";
+      const from = `FROM terms t, json_each(t.payload, '$.suggested_actions') ae WHERE 1=1 ${where}`;
+      const totalRow = await db
+        .prepare(`SELECT COUNT(*) AS total ${from}`)
+        .bind(...params)
+        .first<{ total: number }>();
+      const rows = await db
+        .prepare(
+          `SELECT t.slug, t.name, t.identifier, t.primary_edition, ae.value AS action_json
+           ${from}
+           ORDER BY CASE json_extract(ae.value, '$.priority')
+                      WHEN 'high' THEN 0 WHEN 'medium' THEN 1
+                      WHEN 'low' THEN 2 ELSE 3 END,
+                    t.name_normalized ASC, t.slug ASC, ae.key ASC
+           LIMIT ? OFFSET ?`,
+        )
+        .bind(...params, query.limit, query.offset)
+        .all<{ slug: string; name: string; identifier: string; primary_edition: string | null; action_json: string }>();
+      const items = rows.results.map((row) => {
+        const action = parseJson<Record<string, unknown>>(row.action_json, {}) ?? {};
+        return {
+          slug: row.slug,
+          name: row.name,
+          identifier: row.identifier,
+          primary_edition: row.primary_edition,
+          type: action.type ?? null,
+          priority: action.priority ?? null,
+          description: action.description ?? null,
+          publication_ids: action.publication_ids ?? [],
+          vocab_ref: action.vocab_ref ?? null,
+        };
+      });
+      const consistency = await facetQuery(db, FACET_SQL.consistency);
+      return { total: Number(totalRow?.total ?? 0), limit: query.limit, offset: query.offset, items, consistency };
     },
 
     async health(): Promise<HealthStatus> {

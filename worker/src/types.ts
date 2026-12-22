@@ -136,9 +136,25 @@ export interface HealthStatus {
   ok: boolean;
 }
 
+export interface EditorialReviewQuery {
+  priority?: string;
+  type?: string;
+  limit: number;
+  offset: number;
+}
+
+export interface EditorialReviewResult {
+  total: number;
+  limit: number;
+  offset: number;
+  items: Array<Record<string, unknown>>;
+  consistency: Record<string, number>;
+}
+
 /** Storage abstraction: D1 in production, node:sqlite in the tests. */
 export interface TermRepository {
   search(query: TermQuery): Promise<SearchResult>;
   getTerm(slug: string): Promise<TermRecord | null>;
+  editorialReview(query: EditorialReviewQuery): Promise<EditorialReviewResult>;
   health(): Promise<HealthStatus>;
 }

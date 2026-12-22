@@ -1,26 +1,27 @@
-# G 18 term-usage registry Worker — deployment placeholders.
-#
-# Nothing here is wired into CI yet and no credentials are needed for
-# local tests (see README.md). Deployment is owner-gated; replace the
-# placeholders below after creating the D1 database:
-#
-#   wrangler d1 create g18-registry
-#   wrangler d1 execute DB --file schema.sql --remote
-#   node scripts/ingest.mjs          # writes dist/g18-terms.sql
-#   wrangler d1 execute DB --file dist/g18-terms.sql --remote
-#   wrangler deploy
-
 name = "g18-registry-worker"
 main = "src/index.ts"
 compatibility_date = "2025-05-05"
-workers_dev = false
+workers_dev = true
 
 [vars]
 # Origin used to build dereferenceable JSON-LD @id values.
-SITE_ORIGIN = "https://www.oimlsmart.org"
+SITE_ORIGIN = "https://www.oimlsmart.org/concepts-management"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "g18-registry"
-# Placeholder — replace with the id printed by `wrangler d1 create g18-registry`.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "45c73ea6-52a5-48f0-83f5-274c0ff8578a"
+
+routes = [
+  { pattern = "g18.oimlsmart.org", custom_domain = true },
+  { pattern = "oimlsmart.org/concepts-management/v1/*", zone_name = "oimlsmart.org" },
+  { pattern = "oimlsmart.org/concepts-management/mcp", zone_name = "oimlsmart.org" },
+  { pattern = "oimlsmart.org/concepts-management/healthz", zone_name = "oimlsmart.org" },
+  { pattern = "oimlsmart.org/concepts-management/openapi.json", zone_name = "oimlsmart.org" },
+  { pattern = "oimlsmart.org/concepts-management/.well-known/mcp", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/concepts-management/v1/*", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/concepts-management/mcp", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/concepts-management/healthz", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/concepts-management/openapi.json", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/concepts-management/.well-known/mcp", zone_name = "oimlsmart.org" },
+]

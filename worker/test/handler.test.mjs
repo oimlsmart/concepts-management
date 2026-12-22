@@ -317,3 +317,29 @@ test("routing errors: 404 unknown route, 405 wrong method with Allow header", as
   assert.equal(getMcp.response.status, 405);
   assert.equal(getMcp.response.headers.get("allow"), "POST");
 });
+
+test("front-door /concepts-management prefix is stripped for all routes", async () => {
+  const detail = await fetchJson(env, "/concepts-management/v1/terms/repeatability");
+  assert.equal(detail.response.status, 200);
+  assert.equal(detail.body.term.slug, "repeatability");
+
+  const list = await fetchJson(env, "/concepts-management/v1/terms?limit=1");
+  assert.equal(list.response.status, 200);
+  assert.equal(list.body.terms.length, 1);
+});
+
+test("GET /v1/editorial/review lists prioritized actions and consistency counts", async () => {
+  const all = await fetchJson(env, "/v1/editorial/review?limit=200");
+  assert.equal(all.response.status, 200);
+  assert.equal(all.body.schema, "oiml-g18-editorial-api/1");
+  assert.ok(all.body.total > 0);
+  assert.ok(all.body.actions.length > 0);
+  assert.ok("consistency" in all.body);
+
+  const high = await fetchJson(env, "/v1/editorial/review?priority=high");
+  assert.equal(high.response.status, 200);
+  assert.ok(high.body.actions.every((a) => a.priority === "high"));
+
+  const bad = await fetchJson(env, "/v1/editorial/review?priority=urgent");
+  assert.equal(bad.response.status, 400);
+});

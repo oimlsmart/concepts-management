@@ -32,7 +32,9 @@ export const FIXTURE_TERMS = [
     editions_present: ["2010", "202X"],
     primary_edition: "complete",
     latest_check: null,
-    suggested_actions: [],
+    suggested_actions: [
+      { type: "harmonize", priority: "high", description: "Definitions diverge across publications.", publication_ids: ["OIML R 125:1998"], vocab_ref: null },
+    ],
     publications: [
       {
         edition: "202X",
