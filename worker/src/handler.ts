@@ -318,6 +318,22 @@ async function route(
     return handleMcpPost(request, repository);
   }
 
+  if ((method === "GET" || method === "HEAD") && env.PAGES_ORIGIN) {
+    const first = path.split("/").filter(Boolean)[0] ?? "";
+    const apiFirst = ["v1", "mcp", "healthz", "openapi.json", ".well-known"];
+    if (!apiFirst.includes(first)) {
+      const upstreamUrl = new URL(`${path}${url.search}`, env.PAGES_ORIGIN);
+      const headers = new Headers();
+      const accept = request.headers.get("accept");
+      if (accept) headers.set("accept", accept);
+      const upstream = await fetch(upstreamUrl.toString(), { method: method === "HEAD" ? "HEAD" : "GET", headers, redirect: "manual" });
+      const outHeaders = new Headers(upstream.headers);
+      outHeaders.delete("content-encoding");
+      outHeaders.delete("content-length");
+      return new Response(method === "HEAD" ? null : upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: outHeaders });
+    }
+  }
+
   throw new HttpError(404, "not_found", `No route for ${method} ${path}`);
 }
 

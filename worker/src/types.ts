@@ -29,6 +29,7 @@ export interface Env {
    * Defaults to the request origin when unset.
    */
   SITE_ORIGIN?: string;
+  PAGES_ORIGIN?: string;
 }
 
 export interface Designation {
