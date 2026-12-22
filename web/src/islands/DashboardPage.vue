@@ -285,6 +285,9 @@ const priorityBadge = (rank: number) =>
 .target-card p { font-size: 0.84rem; margin: 0 0 0.4em; color: var(--color-ink-soft); }
 .target-link { font-size: 0.82rem; font-weight: 600; }
 .target-link-secondary { display: block; font-size: 0.74rem; color: var(--color-ink-muted); margin-top: 0.15em; }
+.target-v1 .target-link-secondary { color: var(--status-ok-text); }
+.target-v2 .target-link-secondary { color: var(--status-info-text); }
+.target-v3 .target-link-secondary { color: var(--status-warn-text); }
 
 .g18-status { margin-bottom: 1.2em; }
 .g18-editions-grid {
@@ -414,11 +417,11 @@ const priorityBadge = (rank: number) =>
 .alignment-label { font-weight: 600; font-size: 0.88rem; margin-top: 0.1em; }
 .alignment-desc { font-size: 0.76rem; color: var(--color-ink-muted); margin-top: 0.2em; line-height: 1.3; }
 .alignment-aligned { background: var(--status-ok-bg); border-color: var(--status-ok-border); }
-.alignment-aligned .alignment-num, .alignment-aligned .alignment-label { color: var(--status-ok-text); }
+.alignment-aligned .alignment-num, .alignment-aligned .alignment-label, .alignment-aligned .alignment-desc { color: var(--status-ok-text); }
 .alignment-diverges { background: var(--status-warn-bg); border-color: var(--status-warn-border); }
-.alignment-diverges .alignment-num, .alignment-diverges .alignment-label { color: var(--status-warn-text); }
+.alignment-diverges .alignment-num, .alignment-diverges .alignment-label, .alignment-diverges .alignment-desc { color: var(--status-warn-text); }
 .alignment-fuzzy { background: var(--status-info-bg); border-color: var(--status-info-border); }
-.alignment-fuzzy .alignment-num, .alignment-fuzzy .alignment-label { color: var(--status-info-text); }
+.alignment-fuzzy .alignment-num, .alignment-fuzzy .alignment-label, .alignment-fuzzy .alignment-desc { color: var(--status-info-text); }
 .alignment-none { background: var(--color-rule-soft); border-color: var(--color-rule); }
 .alignment-none .alignment-num, .alignment-none .alignment-label { color: var(--color-ink-muted); }
 </style>
