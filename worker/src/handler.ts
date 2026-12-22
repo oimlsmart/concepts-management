@@ -212,7 +212,8 @@ async function route(
   repository: TermRepository,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const path = stripConceptsPrefix(url.pathname).replace(/\/+$/, "") || "/";
+  const rawPath = stripConceptsPrefix(url.pathname);
+  const path = rawPath.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
   const origin = (env.SITE_ORIGIN ?? url.origin).replace(/\/+$/, "");
 
@@ -322,7 +323,7 @@ async function route(
     const first = path.split("/").filter(Boolean)[0] ?? "";
     const apiFirst = ["v1", "mcp", "healthz", "openapi.json", ".well-known"];
     if (!apiFirst.includes(first)) {
-      const upstreamUrl = new URL(`${path}${url.search}`, env.PAGES_ORIGIN);
+      const upstreamUrl = new URL(`${rawPath || "/"}${url.search}`, env.PAGES_ORIGIN);
       const headers = new Headers();
       const accept = request.headers.get("accept");
       if (accept) headers.set("accept", accept);
