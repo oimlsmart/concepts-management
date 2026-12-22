@@ -3,10 +3,6 @@ main = "src/index.ts"
 compatibility_date = "2025-05-05"
 workers_dev = true
 
-[vars]
-# Origin used to build dereferenceable JSON-LD @id values.
-SITE_ORIGIN = "https://www.oimlsmart.org/concepts-management"
-
 routes = [
   { pattern = "g18.oimlsmart.org", custom_domain = true },
   { pattern = "oimlsmart.org/concepts-management/v1/*", zone_name = "oimlsmart.org" },
@@ -20,6 +16,10 @@ routes = [
   { pattern = "www.oimlsmart.org/concepts-management/openapi.json", zone_name = "oimlsmart.org" },
   { pattern = "www.oimlsmart.org/concepts-management/.well-known/mcp", zone_name = "oimlsmart.org" },
 ]
+
+[vars]
+# Origin used to build dereferenceable JSON-LD @id values.
+SITE_ORIGIN = "https://www.oimlsmart.org/concepts-management"
 
 [[d1_databases]]
 binding = "DB"
