@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@oimlsmart/site-shell':
-        specifier: 0.2.4
-        version: 0.2.4(astro@7.0.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))(vue@3.5.39(typescript@6.0.3))
+        specifier: 0.2.6
+        version: 0.2.6(astro@7.0.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))(vue@3.5.39(typescript@6.0.3))
       glossarist:
         specifier: ^0.4.17
         version: 0.4.17
@@ -732,8 +732,8 @@ packages:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
 
-  '@oimlsmart/site-shell@0.2.4':
-    resolution: {integrity: sha512-okzEZpG/en6Pp0GArKkZOFw8Nr/q8jIMBg8V/+NfvyHbqD6hv0EyApC4EET3/ZjNJz1K92e4SG4f/HQNG73Mwg==}
+  '@oimlsmart/site-shell@0.2.6':
+    resolution: {integrity: sha512-aY5P+cYOwi39OTUcAZj31fwCFDa7qzlIu7PvoBXQfHLyqoJrUd4u8dLHkqg//S6cwSfpcG8EbtnHCy3InvigSA==}
     peerDependencies:
       astro: '>=5'
       vue: '>=3.5'
@@ -3500,7 +3500,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@oimlsmart/site-shell@0.2.4(astro@7.0.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))(vue@3.5.39(typescript@6.0.3))':
+  '@oimlsmart/site-shell@0.2.6(astro@7.0.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))(vue@3.5.39(typescript@6.0.3))':
     dependencies:
       astro: 7.0.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0)
       vue: 3.5.39(typescript@6.0.3)
