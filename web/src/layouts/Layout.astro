@@ -46,7 +46,8 @@ const g18Nav = [
 ]
 ---
 
-<ShellBase title={title} description={description} brand={BRAND} nav={NAV_MODEL} footer={FOOTER}>
+<ShellBase title={title} description={description} brand={BRAND} nav={NAV_MODEL} footer={FOOTER} externalFonts={false}>
+  <link rel="stylesheet" href={`${base}fonts/fonts.css`} slot="head" />
   <meta name="robots" content="noindex, nofollow" slot="head" />
   <!-- The favicon lives at the front door's root (this project site
        serves no /favicon.ico of its own); addressed front-door
