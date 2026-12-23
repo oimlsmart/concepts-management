@@ -64,7 +64,7 @@ export function useVocabularyEdition() {
     const v = vocab(urn);
     const y = year(urn);
     if (!v || !y || !id) return null;
-    return `https://oimlsmart.github.io/vocab/${v}-${y}/concept/${id}`;
+    return `https://vocab.oimlsmart.org/vocab/${v}-${y}/concept/${id}`;
   }
 
   return {

@@ -120,7 +120,7 @@
     actions << {
       priority: "high",
       text: "Verify this term still appears in #{latest_label}. The current authoritative edition may use a different definition.",
-      link: "https://oimlsmart.github.io/vocab/#{G18::Vocabulary.vocab(official_urn) == :vim ? 'vim-2012' : 'viml-2022'}/concept/#{official['id']}",
+      link: "https://vocab.oimlsmart.org/vocab/#{G18::Vocabulary.vocab(official_urn) == :vim ? 'vim-2012' : 'viml-2022'}/concept/#{official['id']}",
       label: "View latest #{latest_label} entry",
     }
   end

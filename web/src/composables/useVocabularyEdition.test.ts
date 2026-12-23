@@ -83,8 +83,8 @@ describe("useVocabularyEdition", () => {
 
   describe("vocabUrl", () => {
     it("constructs vocab site URLs", () => {
-      expect(vocabUrl("urn:oiml:pub:v:2:2012", "5.4")).toBe("https://oimlsmart.github.io/vocab/vim-2012/concept/5.4");
-      expect(vocabUrl("urn:oiml:pub:v:1:2022", "0.06")).toBe("https://oimlsmart.github.io/vocab/viml-2022/concept/0.06");
+      expect(vocabUrl("urn:oiml:pub:v:2:2012", "5.4")).toBe("https://vocab.oimlsmart.org/vocab/vim-2012/concept/5.4");
+      expect(vocabUrl("urn:oiml:pub:v:1:2022", "0.06")).toBe("https://vocab.oimlsmart.org/vocab/viml-2022/concept/0.06");
     });
     it("returns null for unknown URN or missing id", () => {
       expect(vocabUrl("unknown", "1")).toBeNull();
